@@ -6,7 +6,7 @@ set -euo pipefail
 : "${NOTIFICATION_EMAIL:?Set NOTIFICATION_EMAIL (GitHub variable, or export it locally)}"
 : "${ARGOCD_GITHUB_CLIENT_ID:?Set ARGOCD_GITHUB_CLIENT_ID (GitHub variable, or export it locally)}"
 : "${ARGOCD_GITHUB_CLIENT_SECRET:?Set ARGOCD_GITHUB_CLIENT_SECRET (GitHub secret, or export it locally)}"
-: "${ARGOCD_SMTP_USERNAME:?Set ARGOCD_SMTP_USERNAME (GitHub secret, or export it locally)}"
+: "${ARGOCD_SMTP_USERNAME:?Set ARGOCD_SMTP_USERNAME (GitHub variable, or export it locally)}"
 : "${ARGOCD_SMTP_PASSWORD:?Set ARGOCD_SMTP_PASSWORD (GitHub secret, or export it locally)}"
 : "${VAULT_ROOT_TOKEN:?Set VAULT_ROOT_TOKEN (GitHub secret, or export it locally)}"
 

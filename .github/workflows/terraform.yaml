@@ -48,7 +48,7 @@ jobs:
           NOTIFICATION_EMAIL: ${{ vars.NOTIFICATION_EMAIL }}
           ARGOCD_GITHUB_CLIENT_ID: ${{ vars.ARGOCD_GITHUB_CLIENT_ID }}
           ARGOCD_GITHUB_CLIENT_SECRET: ${{ secrets.ARGOCD_GITHUB_CLIENT_SECRET }}
-          ARGOCD_SMTP_USERNAME: ${{ secrets.ARGOCD_SMTP_USERNAME }}
+          ARGOCD_SMTP_USERNAME: ${{ vars.ARGOCD_SMTP_USERNAME }}
           ARGOCD_SMTP_PASSWORD: ${{ secrets.ARGOCD_SMTP_PASSWORD }}
           VAULT_ROOT_TOKEN: ${{ secrets.VAULT_ROOT_TOKEN }}
         run: bash bash/terraform-tfvars.sh
