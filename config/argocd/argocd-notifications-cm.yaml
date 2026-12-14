@@ -7,18 +7,23 @@ metadata:
     app.kubernetes.io/name: argocd-notifications-cm
     app.kubernetes.io/part-of: argocd
 data:
-  service.webhook.slack: |
-    url: $slack-webhook-url
-    headers:
-      - name: Content-Type
-        value: application/json
+  service.email: |
+    host: smtp.gmail.com
+    port: 465
+    from: $email-username
+    username: $email-username
+    password: $email-password
 
   template.app-status: |
-    webhook:
-      slack:
-        method: POST
-        body: |
-          {"text": "*{{.app.metadata.name}}*: sync {{.app.status.operationState.phase}}, health {{.app.status.health.status}}, revision {{.app.status.sync.revision | trunc 7}}"}
+    email:
+      subject: "[ArgoCD] {{.app.metadata.name}}: sync {{.app.status.operationState.phase}}"
+    message: |
+      Application: {{.app.metadata.name}}
+      Sync:        {{.app.status.operationState.phase}}
+      Health:      {{.app.status.health.status}}
+      Revision:    {{.app.status.sync.revision | trunc 7}}
+
+      {{.context.argocdUrl}}/applications/{{.app.metadata.name}}
 
   trigger.on-sync-succeeded: |
     - when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded']
@@ -31,3 +36,11 @@ data:
   trigger.on-health-degraded: |
     - when: app.status.health.status == 'Degraded'
       send: [app-status]
+
+  subscriptions: |
+    - recipients:
+        - email:NOTIFICATION_EMAIL
+      triggers:
+        - on-sync-succeeded
+        - on-sync-failed
+        - on-health-degraded

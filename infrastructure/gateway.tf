@@ -78,12 +78,19 @@ resource "kubectl_manifest" "gateway_certificate" {
     metadata   = { name = "${var.gateway_name}-tls", namespace = kubernetes_namespace_v1.gateway.metadata[0].name }
     spec = {
       secretName = "${var.gateway_name}-tls"
-      dnsNames   = [var.dns_zone_name]
+      dnsNames   = [var.dns_zone_name, var.vault_dns_name]
       issuerRef  = { name = "letsencrypt", kind = "ClusterIssuer", group = "cert-manager.io" }
     }
   })
 
   depends_on = [kubectl_manifest.letsencrypt_issuer]
+}
+
+locals {
+  gateway_listeners = [
+    { name = "https", hostname = var.dns_zone_name, namespace = "argocd" },
+    { name = "https-vault", hostname = var.vault_dns_name, namespace = "vault" },
+  ]
 }
 
 resource "kubectl_manifest" "gateway" {
@@ -96,11 +103,11 @@ resource "kubectl_manifest" "gateway" {
       infrastructure = {
         parametersRef = { group = "gateway.nginx.org", kind = "NginxProxy", name = "${var.gateway_name}-proxy" }
       }
-      listeners = [{
-        name     = "https"
+      listeners = [for l in local.gateway_listeners : {
+        name     = l.name
         protocol = "HTTPS"
         port     = 443
-        hostname = var.dns_zone_name
+        hostname = l.hostname
         tls = {
           mode            = "Terminate"
           certificateRefs = [{ kind = "Secret", name = "${var.gateway_name}-tls" }]
@@ -108,7 +115,7 @@ resource "kubectl_manifest" "gateway" {
         allowedRoutes = {
           namespaces = {
             from     = "Selector"
-            selector = { matchLabels = { "kubernetes.io/metadata.name" = "argocd" } }
+            selector = { matchLabels = { "kubernetes.io/metadata.name" = l.namespace } }
           }
         }
       }]
@@ -134,6 +141,37 @@ locals {
 resource "aws_route53_record" "argocd" {
   zone_id         = data.aws_route53_zone.parent.zone_id
   name            = var.dns_zone_name
+  type            = "CNAME"
+  ttl             = 300
+  records         = [local.gateway_hostname]
+  allow_overwrite = true
+
+  lifecycle {
+    precondition {
+      condition     = local.gateway_hostname != ""
+      error_message = "The gateway load balancer has no hostname yet. Wait a minute and run terraform apply again."
+    }
+  }
+}
+
+resource "kubectl_manifest" "vault_route" {
+  yaml_body = yamlencode({
+    apiVersion = "gateway.networking.k8s.io/v1"
+    kind       = "HTTPRoute"
+    metadata   = { name = "vault", namespace = "vault" }
+    spec = {
+      parentRefs = [{ name = var.gateway_name, namespace = var.gateway_namespace, sectionName = "https-vault" }]
+      hostnames  = [var.vault_dns_name]
+      rules      = [{ backendRefs = [{ name = "vault", port = 8200 }] }]
+    }
+  })
+
+  depends_on = [kubectl_manifest.gateway, helm_release.vault]
+}
+
+resource "aws_route53_record" "vault" {
+  zone_id         = data.aws_route53_zone.parent.zone_id
+  name            = var.vault_dns_name
   type            = "CNAME"
   ttl             = 300
   records         = [local.gateway_hostname]

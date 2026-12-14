@@ -27,3 +27,8 @@ output "load_balancer_hostname" {
   description = "NLB the ArgoCD hostname points to"
   value       = local.gateway_hostname
 }
+
+output "vault_url" {
+  description = "Vault UI"
+  value       = "https://${var.vault_dns_name}"
+}

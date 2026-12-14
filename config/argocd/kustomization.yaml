@@ -4,7 +4,6 @@ resources:
   - namespaces.yaml
   - httproute.yaml
   - vault-secret-store.yaml
-  - slack-webhook-external-secret.yaml
   - repo-credentials-external-secret.yaml
   - app.yaml
   - applicationset.yaml

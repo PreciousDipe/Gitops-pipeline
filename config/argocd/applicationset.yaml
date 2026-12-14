@@ -20,10 +20,6 @@ spec:
       name: "backend-app-{{ .env }}"
       labels:
         environment: "{{ .env }}"
-      annotations:
-        notifications.argoproj.io/subscribe.on-sync-succeeded.slack: ""
-        notifications.argoproj.io/subscribe.on-sync-failed.slack: ""
-        notifications.argoproj.io/subscribe.on-health-degraded.slack: ""
     spec:
       project: gitops-pipeline
       source:

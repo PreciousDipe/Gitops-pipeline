@@ -7,7 +7,7 @@ locals {
   ecr_registry  = split("/", aws_ecr_repository.app.repository_url)[0]
 
   vault_setup = <<-EOT
-    export VAULT_TOKEN=root
+    export VAULT_TOKEN="$VAULT_DEV_ROOT_TOKEN_ID"
     until vault status >/dev/null 2>&1; do sleep 2; done
     vault auth enable kubernetes || true
     vault write auth/kubernetes/config kubernetes_host="https://$KUBERNETES_PORT_443_TCP_ADDR:443"
@@ -36,9 +36,16 @@ resource "helm_release" "argocd" {
       }
     }
     notifications = {
-      notifiers = { for k, v in local.notifications : k => v if startswith(k, "service.") }
-      templates = { for k, v in local.notifications : k => v if startswith(k, "template.") }
-      triggers  = { for k, v in local.notifications : k => v if startswith(k, "trigger.") }
+      notifiers     = { for k, v in local.notifications : k => v if startswith(k, "service.") }
+      templates     = { for k, v in local.notifications : k => v if startswith(k, "template.") }
+      triggers      = { for k, v in local.notifications : k => v if startswith(k, "trigger.") }
+      subscriptions = yamldecode(replace(local.notifications["subscriptions"], "NOTIFICATION_EMAIL", var.notification_email))
+      secret = {
+        items = {
+          email-username = var.smtp_username
+          email-password = var.smtp_password
+        }
+      }
     }
   })]
 
@@ -85,7 +92,7 @@ resource "helm_release" "vault" {
   values = [yamlencode({
     injector = { enabled = false }
     server = {
-      dev       = { enabled = true }
+      dev       = { enabled = true, devRootToken = var.vault_root_token }
       postStart = ["/bin/sh", "-c", local.vault_setup]
     }
   })]

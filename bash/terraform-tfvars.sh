@@ -3,8 +3,12 @@
 set -euo pipefail
 
 : "${ACME_EMAIL:?Set ACME_EMAIL (GitHub variable, or export it locally)}"
+: "${NOTIFICATION_EMAIL:?Set NOTIFICATION_EMAIL (GitHub variable, or export it locally)}"
 : "${ARGOCD_GITHUB_CLIENT_ID:?Set ARGOCD_GITHUB_CLIENT_ID (GitHub variable, or export it locally)}"
 : "${ARGOCD_GITHUB_CLIENT_SECRET:?Set ARGOCD_GITHUB_CLIENT_SECRET (GitHub secret, or export it locally)}"
+: "${ARGOCD_SMTP_USERNAME:?Set ARGOCD_SMTP_USERNAME (GitHub secret, or export it locally)}"
+: "${ARGOCD_SMTP_PASSWORD:?Set ARGOCD_SMTP_PASSWORD (GitHub secret, or export it locally)}"
+: "${VAULT_ROOT_TOKEN:?Set VAULT_ROOT_TOKEN (GitHub secret, or export it locally)}"
 
 cd "$(dirname "$0")/../infrastructure"
 
@@ -25,14 +29,23 @@ github_repository    = "PreciousDipe/Gitops-pipeline"
 github_owner_id      = 45766007
 github_repository_id = 1495499447
 
-# ── DNS and TLS for ArgoCD ────────────────────────────────────────────────────
+# ── DNS and TLS for ArgoCD and Vault ──────────────────────────────────────────
 parent_zone_name = "preciousdipe.name.ng"
 dns_zone_name    = "argocd.preciousdipe.name.ng"
+vault_dns_name   = "vault.preciousdipe.name.ng"
 acme_email       = "${ACME_EMAIL}"
+
+# ── ArgoCD email notifications ────────────────────────────────────────────────
+notification_email = "${NOTIFICATION_EMAIL}"
+smtp_username      = "${ARGOCD_SMTP_USERNAME}"
+smtp_password      = "${ARGOCD_SMTP_PASSWORD}"
 
 # ── ArgoCD sign-in with GitHub ────────────────────────────────────────────────
 github_oauth_client_id     = "${ARGOCD_GITHUB_CLIENT_ID}"
 github_oauth_client_secret = "${ARGOCD_GITHUB_CLIENT_SECRET}"
+
+# ── Vault ─────────────────────────────────────────────────────────────────────
+vault_root_token = "${VAULT_ROOT_TOKEN}"
 
 # ── Cluster add-on versions ───────────────────────────────────────────────────
 aws_load_balancer_controller_version = "v3.5.0"
@@ -43,5 +56,5 @@ EOF
 
 chmod 600 terraform.tfvars
 
-echo "Generated infrastructure/terraform.tfvars (secret hidden):"
-sed 's/^\(github_oauth_client_secret *= *\).*/\1"***"/' terraform.tfvars
+echo "Generated infrastructure/terraform.tfvars (secrets hidden):"
+sed -E 's/^((github_oauth_client_secret|smtp_username|smtp_password|vault_root_token) *= *).*/\1"***"/' terraform.tfvars

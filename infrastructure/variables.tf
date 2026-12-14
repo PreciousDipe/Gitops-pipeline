@@ -133,3 +133,40 @@ variable "github_oauth_client_secret" {
     error_message = "Set the GitHub OAuth App client secret (ARGOCD_GITHUB_CLIENT_SECRET)."
   }
 }
+
+variable "notification_email" {
+  description = "Address ArgoCD emails when a sync succeeds or fails, or an app becomes Degraded"
+  type        = string
+  validation {
+    condition     = can(regex("^[^@ ]+@[^@ ]+[.][^@ ]+$", var.notification_email))
+    error_message = "Set a valid NOTIFICATION_EMAIL."
+  }
+}
+
+variable "vault_dns_name" {
+  description = "Hostname the Vault UI is served on, created inside parent_zone_name"
+  type        = string
+  default     = "vault.preciousdipe.name.ng"
+}
+
+variable "vault_root_token" {
+  description = "Root token of the dev-mode Vault (it is reachable from the internet, so never use the default 'root')"
+  type        = string
+  sensitive   = true
+  validation {
+    condition     = length(var.vault_root_token) >= 20
+    error_message = "VAULT_ROOT_TOKEN must be at least 20 characters, e.g. openssl rand -hex 24"
+  }
+}
+
+variable "smtp_username" {
+  description = "SMTP login ArgoCD sends notification emails with"
+  type        = string
+  sensitive   = true
+}
+
+variable "smtp_password" {
+  description = "SMTP password (Gmail app password) ArgoCD sends notification emails with"
+  type        = string
+  sensitive   = true
+}

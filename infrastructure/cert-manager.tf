@@ -67,7 +67,7 @@ resource "kubectl_manifest" "letsencrypt_issuer" {
         email               = var.acme_email
         privateKeySecretRef = { name = "letsencrypt-account-key" }
         solvers = [{
-          selector = { dnsZones = [var.dns_zone_name] }
+          selector = { dnsZones = [var.parent_zone_name] }
           dns01 = {
             route53 = {
               region       = var.region
