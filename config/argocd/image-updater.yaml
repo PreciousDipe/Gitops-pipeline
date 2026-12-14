@@ -13,7 +13,7 @@ spec:
     - namePattern: backend-app-staging
       images:
         - alias: backend-app
-          imageName: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/backend-app
+          imageName: 970869661367.dkr.ecr.us-east-1.amazonaws.com/backend-app
           commonUpdateSettings:
             updateStrategy: newest-build
             allowTags: "regexp:^[0-9a-f]{7}$"

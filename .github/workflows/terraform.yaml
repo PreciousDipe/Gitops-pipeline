@@ -1,0 +1,70 @@
+name: Terraform
+
+on:
+  workflow_call:
+    inputs:
+      apply:
+        description: Run terraform apply after the plan
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Run terraform apply after the plan
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  terraform:
+    name: ${{ inputs.apply && 'plan and apply' || 'plan' }}
+    runs-on: ubuntu-latest
+    environment: infrastructure
+    concurrency:
+      group: terraform
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Generate terraform.tfvars
+        working-directory: ${{ github.workspace }}
+        env:
+          ACME_EMAIL: ${{ vars.ACME_EMAIL }}
+          ARGOCD_GITHUB_CLIENT_ID: ${{ vars.ARGOCD_GITHUB_CLIENT_ID }}
+          ARGOCD_GITHUB_CLIENT_SECRET: ${{ secrets.ARGOCD_GITHUB_CLIENT_SECRET }}
+        run: bash bash/terraform-tfvars.sh
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+      - name: Terraform Apply
+        if: inputs.apply
+        run: terraform apply -input=false -lock-timeout=5m tfplan

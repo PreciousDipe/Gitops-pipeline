@@ -7,7 +7,8 @@ metadata:
     app.kubernetes.io/name: argocd-rbac-cm
     app.kubernetes.io/part-of: argocd
 data:
-  policy.default: role:readonly
+  policy.default: ""
+  scopes: "[preferred_username]"
   policy.csv: |
     p, role:developer, applications, get, gitops-pipeline/*, allow
     p, role:developer, applications, sync, gitops-pipeline/backend-app-staging, allow
@@ -18,3 +19,4 @@ data:
 
     g, developer, role:developer
     g, release-manager, role:release-manager
+    g, PreciousDipe, role:admin

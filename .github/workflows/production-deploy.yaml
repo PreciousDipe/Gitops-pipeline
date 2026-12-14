@@ -7,14 +7,26 @@ on:
         description: Image tag to promote 
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: config-update
 
 jobs:
+  terraform:
+    uses: ./.github/workflows/terraform.yaml
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      apply: true
+
   promote:
+    needs: terraform
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:

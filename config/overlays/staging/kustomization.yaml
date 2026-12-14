@@ -9,5 +9,5 @@ labels:
 patches:
 - path: deployment-patch.yaml
 images:
-- name: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/backend-app
+- name: 970869661367.dkr.ecr.us-east-1.amazonaws.com/backend-app
   newTag: 878777c

@@ -7,5 +7,14 @@ metadata:
     app.kubernetes.io/name: argocd-cm
     app.kubernetes.io/part-of: argocd
 data:
+  url: https://argocd.preciousdipe.name.ng
   accounts.developer: login
   accounts.release-manager: login
+  dex.config: |
+    connectors:
+      - type: github
+        id: github
+        name: GitHub
+        config:
+          clientID: GITHUB_CLIENT_ID
+          clientSecret: $dex.github.clientSecret
