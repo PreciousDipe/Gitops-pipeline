@@ -32,7 +32,8 @@ resource "helm_release" "argocd" {
       rbac   = local.argocd_rbac
       params = local.argocd_params
       secret = {
-        extra = { "dex.github.clientSecret" = var.github_oauth_client_secret }
+        githubSecret = var.argocd_webhook_secret
+        extra        = { "dex.github.clientSecret" = var.github_oauth_client_secret }
       }
     }
     notifications = {

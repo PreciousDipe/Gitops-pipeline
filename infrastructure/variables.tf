@@ -170,3 +170,13 @@ variable "smtp_password" {
   type        = string
   sensitive   = true
 }
+
+variable "argocd_webhook_secret" {
+  description = "Shared secret of the GitHub webhook that tells ArgoCD about new commits"
+  type        = string
+  sensitive   = true
+  validation {
+    condition     = length(var.argocd_webhook_secret) >= 20
+    error_message = "ARGOCD_WEBHOOK_SECRET must be at least 20 characters, e.g. openssl rand -hex 24"
+  }
+}
