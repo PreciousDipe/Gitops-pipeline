@@ -8,8 +8,8 @@ locals {
 
   # GitHub sends either repo:owner/repo:... or the immutable-ID form repo:owner@id/repo@id:...
   github_subjects = [
-    "repo:${var.github_repository}:ref:refs/heads/main",
-    "repo:${local.github_owner}@${var.github_owner_id}/${local.github_repo}@${var.github_repository_id}:ref:refs/heads/main",
+    "repo:${var.github_repository}:ref:refs/heads/staging",
+    "repo:${local.github_owner}@${var.github_owner_id}/${local.github_repo}@${var.github_repository_id}:ref:refs/heads/staging",
   ]
 }
 

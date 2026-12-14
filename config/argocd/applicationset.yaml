@@ -28,7 +28,7 @@ spec:
       project: gitops-pipeline
       source:
         repoURL: https://github.com/PreciousDipe/Gitops-pipeline.git
-        targetRevision: main
+        targetRevision: staging
         path: "{{ .path }}"
       destination:
         server: https://kubernetes.default.svc

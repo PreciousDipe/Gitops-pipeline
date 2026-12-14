@@ -7,7 +7,7 @@ spec:
   writeBackConfig:
     method: git
     gitConfig:
-      branch: main
+      branch: staging
       writeBackTarget: kustomization
   applicationRefs:
     - namePattern: backend-app-staging
