@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - "config/**"
+      - "README.md"
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: backend-app
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build image
+        run: docker build --build-arg APP_VERSION=${GITHUB_SHA::7} -t backend-app:test .
+
+  push-image:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - name: Work out image name and tag
+        id: meta
+        run: |
+          echo "image=${{ steps.ecr.outputs.registry }}/${ECR_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: app
+          push: true
+          build-args: APP_VERSION=${{ steps.meta.outputs.tag }}
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+
+  update-staging-tag:
+    needs: push-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: config-update
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set the new tag for staging
+        working-directory: config/overlays/staging
+        run: kustomize edit set image "$(yq '.images[0].name' kustomization.yaml):${GITHUB_SHA::7}"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/overlays/staging/kustomization.yaml
+          if git diff --cached --quiet; then
+            echo "Staging already has this tag"
+            exit 0
+          fi
+          git commit -m "staging: deploy ${GITHUB_SHA::7}"
+          git pull --rebase
+          git push
+

@@ -1,0 +1,50 @@
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to promote 
+
+permissions:
+  contents: write
+
+concurrency: config-update
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the image and tag
+        id: pick
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-$(yq '.images[0].newTag' config/overlays/staging/kustomization.yaml)}"
+          if ! [[ "$TAG" =~ ^[0-9a-f]{7}$ ]]; then
+            echo "::error::'$TAG' is not a short commit SHA"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "image=$(yq '.images[0].name' config/base/kustomization.yaml)" >> "$GITHUB_OUTPUT"
+
+      - name: Set the tag for production
+        working-directory: config/base
+        run: kustomize edit set image ${{ steps.pick.outputs.image }}:${{ steps.pick.outputs.tag }}
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/base/kustomization.yaml
+          if git diff --cached --quiet; then
+            echo "Production already has this tag"
+            exit 0
+          fi
+          git commit -m "production: promote ${{ steps.pick.outputs.tag }}" \
+                     -m "Promoted by ${{ github.actor }}"
+          git pull --rebase
+          git push

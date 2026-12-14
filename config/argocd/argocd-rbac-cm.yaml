@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  policy.default: role:readonly
+  policy.csv: |
+    p, role:developer, applications, get, gitops-pipeline/*, allow
+    p, role:developer, applications, sync, gitops-pipeline/backend-app-staging, allow
+
+    p, role:release-manager, applications, get, gitops-pipeline/*, allow
+    p, role:release-manager, applications, sync, gitops-pipeline/*, allow
+    p, role:release-manager, applications, action/*, gitops-pipeline/*, allow
+
+    g, developer, role:developer
+    g, release-manager, role:release-manager

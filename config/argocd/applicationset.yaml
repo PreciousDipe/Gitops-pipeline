@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: gitops-pipeline
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: staging
+            path: config/overlays/staging
+            autoSync: true
+          - env: production
+            path: config/base
+            autoSync: false
+  template:
+    metadata:
+      name: "backend-app-{{ .env }}"
+      labels:
+        environment: "{{ .env }}"
+      annotations:
+        notifications.argoproj.io/subscribe.on-sync-succeeded.slack: ""
+        notifications.argoproj.io/subscribe.on-sync-failed.slack: ""
+        notifications.argoproj.io/subscribe.on-health-degraded.slack: ""
+    spec:
+      project: gitops-pipeline
+      source:
+        repoURL: https://github.com/PreciousDipe/Gitops-pipeline.git
+        targetRevision: main
+        path: "{{ .path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .env }}"
+  templatePatch: |
+    {{- if .autoSync }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

@@ -1,0 +1,14 @@
+{
+  "name": "backend-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small Node.js app deployed through a GitOps pipeline with ArgoCD",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
