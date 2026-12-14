@@ -180,3 +180,19 @@ variable "argocd_webhook_secret" {
     error_message = "ARGOCD_WEBHOOK_SECRET must be at least 20 characters, e.g. openssl rand -hex 24"
   }
 }
+
+variable "github_app_id" {
+  description = "App ID of the GitHub App ArgoCD and Image Updater use to read and push to the repo"
+  type        = string
+}
+
+variable "github_app_installation_id" {
+  description = "Installation ID of that GitHub App on the repo"
+  type        = string
+}
+
+variable "github_app_private_key" {
+  description = "Private key (PEM) of that GitHub App"
+  type        = string
+  sensitive   = true
+}

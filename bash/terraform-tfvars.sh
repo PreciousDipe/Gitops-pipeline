@@ -10,6 +10,9 @@ set -euo pipefail
 : "${ARGOCD_SMTP_PASSWORD:?Set ARGOCD_SMTP_PASSWORD (GitHub secret, or export it locally)}"
 : "${VAULT_ROOT_TOKEN:?Set VAULT_ROOT_TOKEN (GitHub secret, or export it locally)}"
 : "${ARGOCD_WEBHOOK_SECRET:?Set ARGOCD_WEBHOOK_SECRET (GitHub secret, or export it locally)}"
+: "${ARGOCD_GITHUB_APP_ID:?Set ARGOCD_GITHUB_APP_ID (GitHub variable, or export it locally)}"
+: "${ARGOCD_GITHUB_APP_INSTALLATION_ID:?Set ARGOCD_GITHUB_APP_INSTALLATION_ID (GitHub variable, or export it locally)}"
+: "${ARGOCD_GITHUB_APP_PRIVATE_KEY:?Set ARGOCD_GITHUB_APP_PRIVATE_KEY (GitHub secret, or export it locally)}"
 
 cd "$(dirname "$0")/../infrastructure"
 
@@ -45,6 +48,13 @@ smtp_password      = "${ARGOCD_SMTP_PASSWORD}"
 github_oauth_client_id     = "${ARGOCD_GITHUB_CLIENT_ID}"
 github_oauth_client_secret = "${ARGOCD_GITHUB_CLIENT_SECRET}"
 
+# ── ArgoCD repo access (GitHub App) ───────────────────────────────────────────
+github_app_id              = "${ARGOCD_GITHUB_APP_ID}"
+github_app_installation_id = "${ARGOCD_GITHUB_APP_INSTALLATION_ID}"
+github_app_private_key     = <<KEY
+${ARGOCD_GITHUB_APP_PRIVATE_KEY}
+KEY
+
 # ── ArgoCD GitHub webhook ─────────────────────────────────────────────────────
 argocd_webhook_secret = "${ARGOCD_WEBHOOK_SECRET}"
 
@@ -61,4 +71,7 @@ EOF
 chmod 600 terraform.tfvars
 
 echo "Generated infrastructure/terraform.tfvars (secrets hidden):"
-sed -E 's/^((github_oauth_client_secret|argocd_webhook_secret|smtp_username|smtp_password|vault_root_token) *= *).*/\1"***"/' terraform.tfvars
+awk '/^github_app_private_key/ { print "github_app_private_key     = \"***\""; skip = 1; next }
+     skip && /^KEY$/ { skip = 0; next }
+     !skip' terraform.tfvars |
+  sed -E 's/^((github_oauth_client_secret|argocd_webhook_secret|smtp_username|smtp_password|vault_root_token) *= *).*/\1"***"/'

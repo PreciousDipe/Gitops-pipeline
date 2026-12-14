@@ -4,7 +4,6 @@ resources:
   - namespaces.yaml
   - httproute.yaml
   - vault-secret-store.yaml
-  - repo-credentials-external-secret.yaml
   - app.yaml
   - applicationset.yaml
   - image-updater.yaml

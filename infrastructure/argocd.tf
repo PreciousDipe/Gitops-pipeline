@@ -139,3 +139,21 @@ resource "kubectl_manifest" "argocd_config" {
     kubectl_manifest.gateway,
   ]
 }
+
+resource "kubernetes_secret_v1" "repo_github_app" {
+  metadata {
+    name      = "github-app-repo"
+    namespace = "argocd"
+    labels    = { "argocd.argoproj.io/secret-type" = "repository" }
+  }
+
+  data = {
+    type                    = "git"
+    url                     = "https://github.com/${var.github_repository}.git"
+    githubAppID             = var.github_app_id
+    githubAppInstallationID = var.github_app_installation_id
+    githubAppPrivateKey     = var.github_app_private_key
+  }
+
+  depends_on = [helm_release.argocd]
+}

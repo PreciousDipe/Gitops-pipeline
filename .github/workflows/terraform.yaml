@@ -52,6 +52,9 @@ jobs:
           ARGOCD_SMTP_PASSWORD: ${{ secrets.ARGOCD_SMTP_PASSWORD }}
           VAULT_ROOT_TOKEN: ${{ secrets.VAULT_ROOT_TOKEN }}
           ARGOCD_WEBHOOK_SECRET: ${{ secrets.ARGOCD_WEBHOOK_SECRET }}
+          ARGOCD_GITHUB_APP_ID: ${{ vars.ARGOCD_GITHUB_APP_ID }}
+          ARGOCD_GITHUB_APP_INSTALLATION_ID: ${{ vars.ARGOCD_GITHUB_APP_INSTALLATION_ID }}
+          ARGOCD_GITHUB_APP_PRIVATE_KEY: ${{ secrets.ARGOCD_GITHUB_APP_PRIVATE_KEY }}
         run: bash bash/terraform-tfvars.sh
 
       - uses: hashicorp/setup-terraform@v3
