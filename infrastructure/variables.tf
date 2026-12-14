@@ -184,11 +184,19 @@ variable "argocd_webhook_secret" {
 variable "github_app_id" {
   description = "App ID of the GitHub App ArgoCD and Image Updater use to read and push to the repo"
   type        = string
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_app_id))
+    error_message = "ARGOCD_GITHUB_APP_ID must be the numeric App ID, not the Client ID (Iv...)."
+  }
 }
 
 variable "github_app_installation_id" {
   description = "Installation ID of that GitHub App on the repo"
   type        = string
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_app_installation_id))
+    error_message = "ARGOCD_GITHUB_APP_INSTALLATION_ID must be the number at the end of the app's /installations/ URL."
+  }
 }
 
 variable "github_app_private_key" {
