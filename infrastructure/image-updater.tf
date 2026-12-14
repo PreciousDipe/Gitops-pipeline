@@ -5,7 +5,7 @@ resource "aws_eks_addon" "pod_identity_agent" {
   depends_on = [aws_eks_node_group.default]
 }
 
-data "aws_iam_policy_document" "image_updater_assume" {
+data "aws_iam_policy_document" "pod_identity_trust" {
   statement {
     actions = ["sts:AssumeRole", "sts:TagSession"]
     principals {
@@ -17,7 +17,7 @@ data "aws_iam_policy_document" "image_updater_assume" {
 
 resource "aws_iam_role" "image_updater" {
   name               = "${var.name}-image-updater"
-  assume_role_policy = data.aws_iam_policy_document.image_updater_assume.json
+  assume_role_policy = data.aws_iam_policy_document.pod_identity_trust.json
 }
 
 data "aws_iam_policy_document" "image_updater" {

@@ -55,4 +55,81 @@ variable "github_owner_id" {
 variable "github_repository_id" {
   description = "Numeric ID of github_repository, used in GitHub's immutable-ID OIDC subject"
   type        = number
+  default     = 1495499447
+}
+
+variable "parent_zone_name" {
+  description = "Existing public Route 53 hosted zone of the root domain"
+  type        = string
+  default     = "preciousdipe.name.ng"
+}
+
+variable "dns_zone_name" {
+  description = "Hostname ArgoCD is served on, created inside parent_zone_name"
+  type        = string
+  default     = "argocd.preciousdipe.name.ng"
+}
+
+variable "acme_email" {
+  description = "Email registered with Let's Encrypt (export TF_VAR_acme_email)"
+  type        = string
+  validation {
+    condition     = can(regex("^[^@ ]+@[^@ ]+[.][^@ ]+$", var.acme_email))
+    error_message = "Set a valid email: export TF_VAR_acme_email=you@example.com"
+  }
+}
+
+variable "aws_load_balancer_controller_version" {
+  description = "AWS Load Balancer Controller version, used for both its IAM policy and its Helm chart"
+  type        = string
+  default     = "v3.5.0"
+}
+
+variable "cert_manager_version" {
+  description = "cert-manager Helm chart version"
+  type        = string
+  default     = "v1.21.2"
+}
+
+variable "nginx_gateway_fabric_version" {
+  description = "NGINX Gateway Fabric Helm chart version"
+  type        = string
+  default     = "2.7.2"
+}
+
+variable "gateway_api_version" {
+  description = "Gateway API CRD release (must match what NGINX Gateway Fabric supports)"
+  type        = string
+  default     = "v1.6.1"
+}
+
+variable "gateway_name" {
+  description = "Name of the Gateway in front of ArgoCD"
+  type        = string
+  default     = "gateway"
+}
+
+variable "gateway_namespace" {
+  description = "Namespace of the Gateway"
+  type        = string
+  default     = "gateway"
+}
+
+variable "github_oauth_client_id" {
+  description = "Client ID of the GitHub OAuth App used for ArgoCD sign-in (export TF_VAR_github_oauth_client_id)"
+  type        = string
+  validation {
+    condition     = length(var.github_oauth_client_id) > 0
+    error_message = "Set the GitHub OAuth App client ID: export TF_VAR_github_oauth_client_id=<client id>"
+  }
+}
+
+variable "github_oauth_client_secret" {
+  description = "Client secret of the GitHub OAuth App used for ArgoCD sign-in"
+  type        = string
+  sensitive   = true
+  validation {
+    condition     = length(var.github_oauth_client_secret) > 0
+    error_message = "Set the GitHub OAuth App client secret (ARGOCD_GITHUB_CLIENT_SECRET)."
+  }
 }
