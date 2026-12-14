@@ -10,4 +10,4 @@ patches:
 - path: deployment-patch.yaml
 images:
 - name: 970869661367.dkr.ecr.us-east-1.amazonaws.com/backend-app
-  newTag: fb3e456
+  newTag: 0b22417
