@@ -9,4 +9,4 @@ labels:
     environment: production
 images:
 - name: 970869661367.dkr.ecr.us-east-1.amazonaws.com/backend-app
-  newTag: 15da02b
+  newTag: 295f25e
