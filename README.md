@@ -49,8 +49,6 @@ All pipeline runs: [GitHub Actions](https://github.com/PreciousDipe/Gitops-pipel
 
 - Production is promoted, then synced manually: [promote run](https://github.com/PreciousDipe/Gitops-pipeline/actions/runs/49399605405) → [production: promote 15da02b](https://github.com/PreciousDipe/Gitops-pipeline/commit/d167a68294acdb58ab93269d96a82dbb804589a1)
 
-![production OutOfSync](images/production-diff.png)
-
 Production after the manual sync, running `production: promote 15da02b`:
 
 ![production synced](images/production-synced.png)
@@ -59,9 +57,7 @@ Production after the manual sync, running `production: promote 15da02b`:
 
 ![self-heal](images/self-heal.gif)
 
-- A rollback through git revert: `git revert <promote commit> && git push`
-
-![rollback](images/rollback-synced.png)
+- A rollback through git revert: production was promoted to `295f25e` in [production: promote 295f25e](https://github.com/PreciousDipe/Gitops-pipeline/commit/f032b1efc9ce1a5717b9f944327c39331be4c117), then rolled back to `15da02b` by [Revert "production: promote 295f25e"](https://github.com/PreciousDipe/Gitops-pipeline/commit/eccd2a1).
 
 - An email is sent for every sync, for staging and production.
 
